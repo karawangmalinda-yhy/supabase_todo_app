@@ -3,111 +3,286 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>红宇的AI私人待办</title>
+<title>指挥中心 · Command Center</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.39.8/dist/umd/supabase.min.js"></script>
 <style>
+/* ================================================================
+   INTJ SHADOW BOSS · SCI-FI PURPLE · SYMMETRIC DUAL-PANEL
+   Color: 3-color — #8b5cf6 / #120d24 / #e2d4ff  (brightened 50%)
+   ================================================================ */
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
 :root {
-  --bg: #f0f2f5;
-  --card: #fff;
-  --text: #1a1a2e;
-  --muted: #6b7280;
-  --border: #e5e7eb;
-  --primary: #7c3aed;
-  --primary-hover: #6d28d9;
-  --danger: #ef4444;
-  --danger-hover: #dc2626;
-  --green: #22c55e;
-  --radius: 12px;
-  --shadow: 0 1px 3px rgba(0,0,0,.08), 0 1px 2px rgba(0,0,0,.06);
-  --shadow-lg: 0 10px 40px rgba(0,0,0,.12);
+  --primary:        #8b5cf6;
+  --primary-hover:  #9d73f7;
+  --primary-glow:   rgba(139, 92, 246, 0.35);
+  --primary-soft:   rgba(139, 92, 246, 0.10);
+  --primary-border: rgba(139, 92, 246, 0.16);
+  --primary-mid:    rgba(139, 92, 246, 0.22);
+
+  --bg-deep:        #120d24;
+  --bg-card:        rgba(26, 18, 48, 0.78);
+  --bg-card-hover:  rgba(32, 22, 56, 0.82);
+  --bg-input:       rgba(20, 14, 38, 0.65);
+  --bg-glass:       rgba(28, 20, 50, 0.70);
+
+  --text:           #e2d4ff;
+  --text-dim:       #c4b8e8;
+  --text-muted:     #9b8fc8;
+  --text-faint:     #6e6290;
+
+  --danger:         #f87171;
+  --danger-glow:    rgba(248, 113, 113, 0.2);
+
+  --radius:         10px;
+  --radius-sm:      6px;
+  --font-ui:        "Inter", -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+  --font-mono:      "JetBrains Mono", "SF Mono", "Fira Code", monospace;
 }
 
 body {
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
-  background: var(--bg);
+  font-family: var(--font-ui);
+  background: var(--bg-deep);
   color: var(--text);
   min-height: 100vh;
+  position: relative;
+  overflow-x: hidden;
+  letter-spacing: 0.02em;
+}
+
+/* ===== Ambient Grid ===== */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  background:
+    linear-gradient(rgba(139, 92, 246, 0.045) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(139, 92, 246, 0.045) 1px, transparent 1px);
+  background-size: 32px 32px;
+  z-index: 0;
+  pointer-events: none;
+}
+
+/* ===== Distant Light Source ===== */
+.ambient-light {
+  position: fixed;
+  top: -140px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 360px;
+  height: 240px;
+  background: radial-gradient(ellipse at center,
+    rgba(200, 180, 255, 0.35) 0%,
+    rgba(139, 92, 246, 0.18) 25%,
+    rgba(139, 92, 246, 0.06) 50%,
+    transparent 70%
+  );
+  z-index: 0;
+  pointer-events: none;
+  animation: distantPulse 6s ease-in-out infinite;
+}
+@keyframes distantPulse {
+  0%, 100% { opacity: 0.85; }
+  50%      { opacity: 1.0; }
+}
+
+/* ===== Light Rays ===== */
+.light-rays {
+  position: fixed;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 0;
+  pointer-events: none;
+  width: 40px;
+  height: 160px;
+}
+.light-rays::before {
+  content: "";
+  position: absolute;
+  left: -18px;
+  width: 1px;
+  height: 120px;
+  background: linear-gradient(180deg, rgba(255,255,255,0.22), rgba(180,160,255,0.10), transparent);
+  transform: rotate(-5deg);
+}
+.light-rays::after {
+  content: "";
+  position: absolute;
+  left: 18px;
+  width: 1px;
+  height: 140px;
+  background: linear-gradient(180deg, rgba(255,255,255,0.28), rgba(180,160,255,0.14), transparent);
+  transform: rotate(4deg);
+}
+
+/* ===== City Skyline Bottom ===== */
+.city-skyline {
+  position: fixed;
+  bottom: 0; left: 0; right: 0;
+  height: 30vh;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    /* far layer */
+    linear-gradient(0deg, #161028 0px, #161028 35px, transparent 35px) 3% 100% / 5% no-repeat,
+    linear-gradient(0deg, #161028 0px, #161028 45px, transparent 45px) 10% 100% / 6% no-repeat,
+    linear-gradient(0deg, #161028 0px, #161028 28px, transparent 28px) 78% 100% / 5% no-repeat,
+    linear-gradient(0deg, #161028 0px, #161028 38px, transparent 38px) 88% 100% / 6% no-repeat,
+    linear-gradient(0deg, #161028 0px, #161028 50px, transparent 50px) 94% 100% / 4% no-repeat,
+    /* mid layer */
+    linear-gradient(0deg, #18122e 0px, #18122e 70px, transparent 70px) 15% 100% / 7% no-repeat,
+    linear-gradient(0deg, #18122e 0px, #18122e 62px, transparent 62px) 24% 100% / 5% no-repeat,
+    linear-gradient(0deg, #18122e 0px, #18122e 78px, transparent 78px) 55% 100% / 8% no-repeat,
+    linear-gradient(0deg, #18122e 0px, #18122e 55px, transparent 55px) 66% 100% / 6% no-repeat,
+    linear-gradient(0deg, #18122e 0px, #18122e 68px, transparent 68px) 74% 100% / 5% no-repeat,
+    linear-gradient(0deg, #18122e 0px, #18122e 72px, transparent 72px) 85% 100% / 7% no-repeat,
+    /* tall towers */
+    linear-gradient(0deg, #1a1432 0px, #1a1432 100px, transparent 100px) 20% 100% / 8% no-repeat,
+    linear-gradient(0deg, #1a1432 0px, #1a1432 125px, transparent 125px) 36% 100% / 10% no-repeat,
+    linear-gradient(0deg, #1a1432 0px, #1a1432 90px, transparent 90px)   49% 100% / 7% no-repeat,
+    linear-gradient(0deg, #1a1432 0px, #1a1432 110px, transparent 110px) 60% 100% / 9% no-repeat,
+    linear-gradient(0deg, #1a1432 0px, #1a1432 82px, transparent 82px)  80% 100% / 6% no-repeat,
+    /* centerpiece spire */
+    linear-gradient(0deg, #1c1638 0px, #1c1638 155px, transparent 155px) 34% 100% / 12% no-repeat,
+    linear-gradient(0deg, rgba(139,92,246,0.10) 0px, rgba(139,92,246,0.10) 1px, transparent 1px) 34% calc(100% - 150px) / 12% no-repeat;
+  opacity: 0.80;
+}
+
+/* ===== Villain Silhouette ===== */
+.villain-figure {
+  position: fixed;
+  bottom: 3vh;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 50px;
+  height: 80px;
+  z-index: 1;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 10px 12px at 25px 8px, rgba(22, 16, 40, 0.9) 60%, transparent 70%),
+    linear-gradient(175deg, transparent 30%, rgba(22, 16, 40, 0.85) 30%, rgba(22, 16, 40, 0.85) 70%, transparent 70%),
+    linear-gradient(180deg, rgba(22, 16, 40, 0.8) 0%, rgba(18, 12, 34, 0.7) 60%, transparent 100%);
+  filter:
+    drop-shadow(0 0 24px rgba(120, 70, 200, 0.25))
+    drop-shadow(0 0 50px rgba(100, 55, 180, 0.14));
+  animation: bossBreath 5s ease-in-out infinite;
+}
+@keyframes bossBreath {
+  0%, 100% { filter: drop-shadow(0 0 24px rgba(120, 70, 200, 0.25)) drop-shadow(0 0 50px rgba(100, 55, 180, 0.14)); }
+  50%      { filter: drop-shadow(0 0 32px rgba(120, 70, 200, 0.35)) drop-shadow(0 0 60px rgba(100, 55, 180, 0.20)); }
+}
+
+/* ===== Utilities ===== */
+.hidden { display: none !important; }
+
+/* ===== Auth Overlay ===== */
+.auth-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 16px;
+  background: rgba(18, 13, 36, 0.65);
+  backdrop-filter: blur(4px);
 }
 
-/* ===== Auth Card ===== */
 .auth-card {
   width: 100%;
   max-width: 400px;
-  background: var(--card);
+  background: var(--bg-card);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid var(--primary-border);
   border-radius: 16px;
   padding: 40px 32px;
-  box-shadow: var(--shadow-lg);
+  box-shadow: 0 0 60px rgba(139, 92, 246, 0.08), 0 8px 40px rgba(0, 0, 0, 0.3);
   text-align: center;
+  animation: cardFadeIn 0.5s ease both;
+}
+@keyframes cardFadeIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0); }
 }
 
-.auth-card .icon { font-size: 40px; margin-bottom: 8px; }
-
+.auth-card .icon {
+  font-size: 44px;
+  margin-bottom: 12px;
+  filter: drop-shadow(0 0 14px rgba(139, 92, 246, 0.45));
+}
 .auth-card h1 {
-  font-size: 22px;
-  font-weight: 700;
+  font-family: var(--font-mono);
+  font-size: 20px;
+  font-weight: 600;
   color: var(--primary);
+  letter-spacing: 0.05em;
   margin-bottom: 4px;
 }
-
 .auth-card .sub {
-  font-size: 14px;
-  color: var(--muted);
+  font-size: 13px;
+  color: var(--text-muted);
   margin-bottom: 28px;
 }
 
 .auth-tabs {
   display: flex;
-  background: #f3f4f6;
+  background: rgba(32, 22, 56, 0.6);
+  border: 1px solid rgba(139, 92, 246, 0.10);
   border-radius: 10px;
   padding: 3px;
   margin-bottom: 24px;
 }
-
 .auth-tab {
   flex: 1;
   padding: 9px;
   border: none;
   background: transparent;
   border-radius: 8px;
-  font-size: 14px;
+  font-family: var(--font-ui);
+  font-size: 13px;
   font-weight: 600;
+  letter-spacing: 0.04em;
   cursor: pointer;
-  color: var(--muted);
-  transition: all .2s;
+  color: var(--text-muted);
+  transition: all 0.3s ease;
 }
-
 .auth-tab.active {
-  background: var(--primary);
-  color: #fff;
+  background: rgba(139, 92, 246, 0.22);
+  color: var(--text);
+  box-shadow: 0 0 14px rgba(139, 92, 246, 0.18);
 }
 
 .form-field { margin-bottom: 14px; text-align: left; }
-
 .form-field label {
   display: block;
-  font-size: 13px;
-  font-weight: 600;
-  color: #374151;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-muted);
   margin-bottom: 5px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
 }
-
 .form-field input {
   width: 100%;
   padding: 10px 14px;
-  border: 1.5px solid var(--border);
+  background: var(--bg-input);
+  border: 1px solid rgba(139, 92, 246, 0.12);
   border-radius: 8px;
+  font-family: var(--font-ui);
   font-size: 15px;
+  color: var(--text);
   outline: none;
-  transition: border-color .2s;
+  transition: all 0.3s ease;
 }
-
-.form-field input:focus { border-color: var(--primary); }
+.form-field input:focus {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.10), 0 0 18px rgba(139, 92, 246, 0.10);
+}
+.form-field input::placeholder { color: var(--text-faint); }
 
 .auth-error {
   color: var(--danger);
@@ -116,210 +291,409 @@ body {
   margin-bottom: 8px;
 }
 
+/* ===== Buttons ===== */
 .btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 6px;
-  padding: 10px 20px;
+  padding: 9px 18px;
   border: none;
   border-radius: 8px;
-  font-size: 14px;
+  font-family: var(--font-ui);
+  font-size: 13px;
   font-weight: 600;
+  letter-spacing: 0.03em;
   cursor: pointer;
-  transition: all .2s;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
   white-space: nowrap;
 }
+.btn-full { width: 100%; padding: 12px; font-size: 15px; }
 
-.btn-full { width: 100%; padding: 12px; font-size: 16px; }
-
-.btn-primary { background: var(--primary); color: #fff; }
-.btn-primary:hover { background: var(--primary-hover); }
-
-.btn-danger { background: transparent; color: var(--danger); }
-.btn-danger:hover { background: #fef2f2; }
-
-.btn-sm { padding: 5px 12px; font-size: 13px; }
-
-.hidden { display: none !important; }
-
-/* ===== App Shell ===== */
-.app-shell {
-  width: 100%;
-  max-width: 560px;
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
+.btn-primary {
+  background: rgba(139, 92, 246, 0.25);
+  color: var(--text);
+  border: 1px solid rgba(139, 92, 246, 0.25);
+  box-shadow: 0 0 16px rgba(139, 92, 246, 0.10);
+}
+.btn-primary:hover {
+  background: rgba(139, 92, 246, 0.38);
+  border-color: rgba(139, 92, 246, 0.42);
+  box-shadow: 0 0 24px rgba(139, 92, 246, 0.22);
 }
 
+.btn-danger {
+  background: transparent;
+  color: var(--text-muted);
+  border: 1px solid transparent;
+  font-size: 12px;
+  padding: 4px 10px;
+}
+.btn-danger:hover {
+  color: var(--danger);
+  background: rgba(248, 113, 113, 0.08);
+  border-color: rgba(248, 113, 113, 0.18);
+}
+
+.btn-sm { padding: 5px 12px; font-size: 12px; }
+
+/* ================================================================
+   MAIN APP — SYMMETRIC TWO-PANEL
+   padding: 6% both sides | gap: 4% | panels: 42% each
+   ================================================================ */
+.app-container {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  width: 100%;
+  min-height: 100vh;
+  padding: 24px 6%;
+  gap: 4%;
+}
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.panel-left {
+  width: 42%;
+  animation: panelSlideIn 0.6s ease both;
+}
+.panel-right {
+  width: 42%;
+  animation: panelSlideIn 0.6s 0.1s ease both;
+}
+@keyframes panelSlideIn {
+  from { opacity: 0; transform: translateY(12px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ===== Glass Card ===== */
+.card {
+  background: var(--bg-card);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid var(--primary-border);
+  border-radius: var(--radius);
+  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.25);
+}
+
+.card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 18px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--primary);
+  letter-spacing: 0.08em;
+  border-bottom: 1px solid rgba(139, 92, 246, 0.10);
+}
+.card-header .count {
+  font-size: 11px;
+  font-weight: 400;
+  color: var(--text-muted);
+  letter-spacing: 0.04em;
+}
+.card-body {
+  padding: 16px 18px;
+}
+
+/* ===== App Header ===== */
 .app-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  background: var(--card);
+  padding: 12px 18px;
+  background: var(--bg-card);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid var(--primary-border);
   border-radius: var(--radius);
-  padding: 14px 20px;
-  box-shadow: var(--shadow);
+  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.25);
 }
-
 .app-header .brand {
   display: flex;
   align-items: center;
   gap: 8px;
-  font-size: 16px;
-  font-weight: 700;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 600;
   color: var(--primary);
+  letter-spacing: 0.06em;
 }
-
 .app-header .user {
   display: flex;
   align-items: center;
   gap: 10px;
-  font-size: 13px;
-  color: var(--muted);
+  font-size: 12px;
+  color: var(--text-muted);
 }
 
-/* ===== Add Todo ===== */
-.add-card {
-  background: var(--card);
-  border-radius: var(--radius);
-  padding: 16px 20px;
-  box-shadow: var(--shadow);
-}
-
-.add-row {
+/* ===== Todo Form ===== */
+.todo-form {
   display: flex;
+  flex-direction: column;
   gap: 10px;
 }
-
-.add-row input {
-  flex: 1;
+.todo-form input[type="text"],
+.todo-form textarea {
+  width: 100%;
   padding: 10px 14px;
-  border: 1.5px solid var(--border);
+  background: var(--bg-input);
+  border: 1px solid rgba(139, 92, 246, 0.12);
   border-radius: 8px;
-  font-size: 15px;
+  font-family: var(--font-ui);
+  font-size: 14px;
+  color: var(--text);
   outline: none;
-  transition: border-color .2s;
+  transition: all 0.3s ease;
+  resize: vertical;
+}
+.todo-form input[type="text"]:focus,
+.todo-form textarea:focus {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.10), 0 0 18px rgba(139, 92, 246, 0.10);
+}
+.todo-form input[type="text"]::placeholder,
+.todo-form textarea::placeholder { color: var(--text-faint); }
+
+.todo-form textarea {
+  min-height: 72px;
+  line-height: 1.6;
 }
 
-.add-row input:focus { border-color: var(--primary); }
+.todo-form-row {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+.todo-form-row input[type="datetime-local"] {
+  flex: 1;
+  padding: 9px 12px;
+  background: var(--bg-input);
+  border: 1px solid rgba(139, 92, 246, 0.12);
+  border-radius: 8px;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  color: var(--text);
+  outline: none;
+  transition: all 0.3s ease;
+  cursor: pointer;
+}
+.todo-form-row input[type="datetime-local"]:focus {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.10);
+}
+.todo-form-row input[type="datetime-local"]::-webkit-calendar-picker-indicator {
+  filter: invert(0.65) sepia(1) saturate(5) hue-rotate(220deg);
+  cursor: pointer;
+}
 
 /* ===== Todo List ===== */
-.list-card {
-  background: var(--card);
-  border-radius: var(--radius);
-  box-shadow: var(--shadow);
-  overflow: hidden;
+.todo-list-wrap {
+  max-height: 50vh;
+  overflow-y: auto;
 }
-
-.list-header {
-  padding: 14px 20px;
-  font-size: 14px;
-  font-weight: 700;
-  color: var(--primary);
-  border-bottom: 1px solid var(--border);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-
-.list-header .count {
-  font-size: 12px;
-  font-weight: 500;
-  color: var(--muted);
-}
+.todo-list-wrap::-webkit-scrollbar { width: 4px; }
+.todo-list-wrap::-webkit-scrollbar-track { background: transparent; }
+.todo-list-wrap::-webkit-scrollbar-thumb { background: rgba(139, 92, 246, 0.18); border-radius: 4px; }
 
 .todo-item {
   display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 12px 20px;
-  border-bottom: 1px solid #f3f4f6;
-  transition: background .15s;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px 18px;
+  border-bottom: 1px solid rgba(139, 92, 246, 0.06);
+  transition: background 0.25s ease;
+  animation: itemFadeIn 0.35s ease both;
 }
-
+@keyframes itemFadeIn {
+  from { opacity: 0; transform: translateY(4px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
 .todo-item:last-child { border-bottom: none; }
-
-.todo-item:hover { background: #fafafa; }
+.todo-item:hover { background: var(--bg-card-hover); }
 
 .todo-check {
-  width: 22px;
-  height: 22px;
-  border: 2px solid #d1d5db;
-  border-radius: 50%;
+  width: 20px; height: 20px;
+  border: 1.5px solid rgba(139, 92, 246, 0.35);
+  border-radius: 4px;
   cursor: pointer;
   flex-shrink: 0;
+  margin-top: 1px;
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: all .2s;
+  transition: all 0.3s ease;
 }
-
-.todo-check:hover { border-color: var(--primary); }
-
+.todo-check:hover {
+  border-color: var(--primary);
+  box-shadow: 0 0 12px rgba(139, 92, 246, 0.25);
+}
 .todo-check.done {
-  background: var(--green);
-  border-color: var(--green);
+  background: rgba(139, 92, 246, 0.35);
+  border-color: var(--primary);
+  box-shadow: 0 0 14px rgba(139, 92, 246, 0.30);
 }
-
 .todo-check.done::after {
   content: "✓";
-  color: #fff;
-  font-size: 13px;
+  color: var(--text);
+  font-size: 11px;
   font-weight: 700;
 }
 
 .todo-body { flex: 1; min-width: 0; }
-
 .todo-title {
-  font-size: 15px;
+  font-size: 14px;
+  font-weight: 600;
   color: var(--text);
   word-break: break-word;
+  transition: all 0.3s ease;
 }
-
 .todo-title.done {
   text-decoration: line-through;
-  color: #9ca3af;
+  color: var(--text-faint);
 }
-
-.todo-desc {
-  font-size: 13px;
-  color: var(--muted);
-  margin-top: 2px;
+.todo-desc-text {
+  font-size: 12px;
+  color: var(--text-dim);
+  margin-top: 3px;
   word-break: break-word;
+  line-height: 1.5;
+  white-space: pre-wrap;
 }
-
-.todo-time {
+.todo-desc-text.done { color: var(--text-faint); }
+.todo-meta {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  margin-top: 4px;
+}
+.todo-deadline {
+  font-family: var(--font-mono);
   font-size: 11px;
-  color: #d1d5db;
-  flex-shrink: 0;
-  white-space: nowrap;
+  color: var(--text-muted);
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.todo-deadline.overdue { color: var(--danger); }
+.todo-time {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--text-faint);
 }
 
 .btn-delete {
   background: none;
   border: none;
   cursor: pointer;
-  font-size: 18px;
-  color: #d1d5db;
+  font-size: 16px;
+  color: var(--text-faint);
   padding: 4px;
-  border-radius: 6px;
+  border-radius: 4px;
   line-height: 1;
   flex-shrink: 0;
-  transition: all .15s;
+  transition: all 0.2s ease;
 }
-
-.btn-delete:hover { color: var(--danger); background: #fef2f2; }
+.btn-delete:hover {
+  color: var(--danger);
+  background: rgba(248, 113, 113, 0.10);
+}
 
 /* ===== Empty State ===== */
 .empty-state {
-  padding: 48px 20px;
+  padding: 40px 20px;
   text-align: center;
-  color: var(--muted);
+  color: var(--text-muted);
+}
+.empty-state .icon { font-size: 36px; margin-bottom: 10px; opacity: 0.55; }
+.empty-state p { font-size: 13px; }
+
+/* ===== Memo Panel (mirrors todo panel) ===== */
+.memo-input-area {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.memo-input-area textarea {
+  width: 100%;
+  min-height: 110px;
+  padding: 12px 14px;
+  background: var(--bg-input);
+  border: 1px solid rgba(139, 92, 246, 0.12);
+  border-radius: 8px;
+  font-family: var(--font-ui);
+  font-size: 14px;
+  color: var(--text);
+  outline: none;
+  transition: all 0.3s ease;
+  resize: vertical;
+  line-height: 1.6;
+}
+.memo-input-area textarea:focus {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.10), 0 0 18px rgba(139, 92, 246, 0.10);
+}
+.memo-input-area textarea::placeholder { color: var(--text-faint); }
+.memo-actions {
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
 }
 
-.empty-state .icon { font-size: 48px; margin-bottom: 8px; }
-.empty-state p { font-size: 14px; }
+.memo-list-wrap {
+  max-height: 50vh;
+  overflow-y: auto;
+}
+.memo-list-wrap::-webkit-scrollbar { width: 4px; }
+.memo-list-wrap::-webkit-scrollbar-track { background: transparent; }
+.memo-list-wrap::-webkit-scrollbar-thumb { background: rgba(139, 92, 246, 0.18); border-radius: 4px; }
+
+.memo-item {
+  padding: 12px 18px;
+  border-bottom: 1px solid rgba(139, 92, 246, 0.06);
+  transition: background 0.25s ease;
+  animation: itemFadeIn 0.3s ease both;
+}
+.memo-item:last-child { border-bottom: none; }
+.memo-item:hover { background: var(--bg-card-hover); }
+.memo-content {
+  font-size: 13px;
+  color: var(--text-dim);
+  line-height: 1.6;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+.memo-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 8px;
+}
+.memo-time {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--text-faint);
+}
+.btn-memo-delete {
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-size: 14px;
+  color: var(--text-faint);
+  padding: 2px 6px;
+  border-radius: 4px;
+  transition: all 0.2s ease;
+}
+.btn-memo-delete:hover {
+  color: var(--danger);
+  background: rgba(248, 113, 113, 0.10);
+}
 
 /* ===== Toast ===== */
 .toast-ctr {
@@ -331,108 +705,163 @@ body {
   flex-direction: column;
   gap: 8px;
 }
-
 .toast {
   padding: 10px 18px;
   border-radius: 8px;
-  font-size: 14px;
-  color: #fff;
+  font-family: var(--font-ui);
+  font-size: 13px;
   font-weight: 500;
-  box-shadow: var(--shadow-lg);
-  animation: toastIn .3s ease, toastOut .3s ease 2.4s forwards;
+  color: var(--text);
+  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.35);
+  animation: toastIn 0.3s ease, toastOut 0.3s ease 2.4s forwards;
+  border: 1px solid;
 }
-
-.toast-ok  { background: var(--green); }
-.toast-err { background: var(--danger); }
-
+.toast-ok  { background: rgba(26, 18, 48, 0.92); backdrop-filter: blur(8px); border-color: rgba(139, 92, 246, 0.25); }
+.toast-err { background: rgba(40, 14, 14, 0.92); backdrop-filter: blur(8px); border-color: rgba(248, 113, 113, 0.25); }
 @keyframes toastIn  { from { opacity: 0; transform: translateX(60px); } to { opacity: 1; transform: translateX(0); } }
 @keyframes toastOut { from { opacity: 1; transform: translateX(0); } to { opacity: 0; transform: translateX(60px); } }
 
 /* ===== Spinner ===== */
 .spinner {
   width: 20px; height: 20px;
-  border: 2.5px solid #e5e7eb;
+  border: 2px solid rgba(139, 92, 246, 0.12);
   border-top-color: var(--primary);
   border-radius: 50%;
-  animation: spin .6s linear infinite;
+  animation: spin 0.6s linear infinite;
+  box-shadow: 0 0 14px rgba(139, 92, 246, 0.25);
 }
-
 @keyframes spin { to { transform: rotate(360deg); } }
-
 .loading-mask {
   display: none;
   position: fixed;
   inset: 0;
-  background: rgba(0,0,0,.2);
+  background: rgba(18, 13, 36, 0.55);
+  backdrop-filter: blur(2px);
   z-index: 998;
   align-items: center;
   justify-content: center;
 }
-
 .loading-mask.show { display: flex; }
-.loading-mask .spinner { width: 36px; height: 36px; border-width: 3px; }
+.loading-mask .spinner { width: 36px; height: 36px; border-width: 2.5px; }
 
 /* ===== Responsive ===== */
+@media (max-width: 860px) {
+  .app-container {
+    flex-direction: column;
+    padding: 16px 5%;
+    gap: 16px;
+  }
+  .panel-left, .panel-right { width: 100%; }
+  .todo-list-wrap, .memo-list-wrap { max-height: none; }
+  .city-skyline { height: 18vh; }
+  .villain-figure { bottom: 1.5vh; width: 32px; height: 52px; }
+}
 @media (max-width: 480px) {
-  .auth-card { padding: 28px 20px; }
-  .app-header { flex-direction: column; gap: 8px; text-align: center; }
-  .add-row { flex-direction: column; }
-  .add-row .btn { width: 100%; }
-  .todo-time { display: none; }
+  .auth-card { padding: 24px 18px; }
+  .app-header { flex-direction: column; gap: 6px; text-align: center; }
+  .todo-form-row { flex-direction: column; }
+  .todo-form-row .btn { width: 100%; }
 }
 </style>
 </head>
 <body>
 
-<!-- ===== Auth Screen ===== -->
-<div id="authScreen" class="auth-card">
-  <div class="icon">✅</div>
-  <h1>红宇的AI私人待办</h1>
-  <p class="sub">登录或注册以管理你的任务</p>
+<!-- Ambient background -->
+<div class="ambient-light"></div>
+<div class="light-rays"></div>
+<div class="city-skyline"></div>
+<div class="villain-figure"></div>
 
-  <div class="auth-tabs">
-    <button class="auth-tab active" data-mode="login">登录</button>
-    <button class="auth-tab" data-mode="register">注册</button>
+<!-- ===== Auth Overlay ===== -->
+<div id="authOverlay" class="auth-overlay">
+  <div class="auth-card">
+    <div class="icon">⚡</div>
+    <h1>指挥中心</h1>
+    <p class="sub">输入凭证以访问战略行动终端</p>
+
+    <div class="auth-tabs">
+      <button class="auth-tab active" data-mode="login">登录</button>
+      <button class="auth-tab" data-mode="register">注册</button>
+    </div>
+
+    <form id="authForm">
+      <div class="form-field">
+        <label>身份标识</label>
+        <input type="email" id="authEmail" placeholder="agent@organization.dev" required autocomplete="email">
+      </div>
+      <div class="form-field">
+        <label>通行密匙</label>
+        <input type="password" id="authPassword" placeholder="至少 6 位字符" required minlength="6" autocomplete="current-password">
+      </div>
+      <p class="auth-error" id="authError"></p>
+      <button type="submit" class="btn btn-primary btn-full" id="authSubmitBtn">进入指挥中心</button>
+    </form>
   </div>
-
-  <form id="authForm">
-    <div class="form-field">
-      <label>邮箱</label>
-      <input type="email" id="authEmail" placeholder="your@email.com" required autocomplete="email">
-    </div>
-    <div class="form-field">
-      <label>密码</label>
-      <input type="password" id="authPassword" placeholder="至少 6 位密码" required minlength="6" autocomplete="current-password">
-    </div>
-    <p class="auth-error" id="authError"></p>
-    <button type="submit" class="btn btn-primary btn-full" id="authSubmitBtn">登录</button>
-  </form>
 </div>
 
-<!-- ===== App Screen ===== -->
-<div id="appScreen" class="app-shell hidden">
-  <div class="app-header">
-    <div class="brand">✅ 红宇的AI私人待办</div>
-    <div class="user">
-      <span id="userEmail"></span>
-      <button class="btn btn-danger btn-sm" id="btnLogout">退出</button>
+<!-- ===== Main App (symmetric two-panel) ===== -->
+<div id="appScreen" class="app-container hidden">
+
+  <!-- LEFT PANEL: Todos -->
+  <div class="panel panel-left">
+
+    <div class="app-header">
+      <div class="brand">⚡ 指挥中心</div>
+      <div class="user">
+        <span id="userEmail"></span>
+        <button class="btn btn-danger btn-sm" id="btnLogout">断开连接</button>
+      </div>
     </div>
+
+    <div class="card">
+      <div class="card-header">部署新指令</div>
+      <div class="card-body">
+        <div class="todo-form">
+          <input type="text" id="todoTitle" placeholder="指令标题…" autocomplete="off">
+          <textarea id="todoDesc" placeholder="指令详情…（按 Enter 换行）" rows="3"></textarea>
+          <div class="todo-form-row">
+            <input type="datetime-local" id="todoDeadline" title="执行时限">
+            <button class="btn btn-primary" id="btnAdd">⚡ 部署</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <span>任务简报</span>
+        <span class="count" id="taskCount"></span>
+      </div>
+      <div class="todo-list-wrap" id="todoList"></div>
+    </div>
+
   </div>
 
-  <div class="add-card">
-    <div class="add-row">
-      <input type="text" id="todoInput" placeholder="输入新任务，按 Enter 添加..." autocomplete="off">
-      <button class="btn btn-primary" id="btnAdd">＋ 添加</button>
+  <!-- RIGHT PANEL: Memos (mirrors left panel) -->
+  <div class="panel panel-right">
+
+    <div class="card">
+      <div class="card-header">战略备忘录</div>
+      <div class="card-body">
+        <div class="memo-input-area">
+          <textarea id="memoInput" placeholder="记录你的战略思考…" rows="4"></textarea>
+          <div class="memo-actions">
+            <button class="btn btn-primary" id="btnSaveMemo">📌 存入备忘录</button>
+          </div>
+        </div>
+      </div>
     </div>
+
+    <div class="card">
+      <div class="card-header">
+        <span>历史备忘录</span>
+        <span class="count" id="memoCount"></span>
+      </div>
+      <div class="memo-list-wrap" id="memoList"></div>
+    </div>
+
   </div>
 
-  <div class="list-card">
-    <div class="list-header">
-      <span>📋 任务列表</span>
-      <span class="count" id="taskCount"></span>
-    </div>
-    <div id="todoList"></div>
-  </div>
 </div>
 
 <!-- ===== Toast ===== -->
@@ -443,7 +872,7 @@ body {
 
 <script>
 // ================================================================
-// Init
+// Init — Supabase Client
 // ================================================================
 const sb = supabase.createClient(
   'https://qhksbvbfwyoyibeauumu.supabase.co',
@@ -455,25 +884,35 @@ const sb = supabase.createClient(
 // ================================================================
 const $ = (s) => document.querySelector(s);
 
-const authScreen  = $('#authScreen');
-const appScreen   = $('#appScreen');
-const authForm    = $('#authForm');
-const authEmail   = $('#authEmail');
-const authPassword= $('#authPassword');
-const authError   = $('#authError');
-const authTabs    = document.querySelectorAll('.auth-tab');
+const authOverlay   = $('#authOverlay');
+const appScreen     = $('#appScreen');
+const authForm      = $('#authForm');
+const authEmail     = $('#authEmail');
+const authPassword  = $('#authPassword');
+const authError     = $('#authError');
+const authTabs      = document.querySelectorAll('.auth-tab');
 const authSubmitBtn = $('#authSubmitBtn');
-const userEmail   = $('#userEmail');
-const btnLogout   = $('#btnLogout');
-const todoInput   = $('#todoInput');
-const btnAdd      = $('#btnAdd');
-const todoList    = $('#todoList');
-const taskCount   = $('#taskCount');
-const toastCtr    = $('#toastCtr');
-const loadingMask = $('#loadingMask');
+const userEmail     = $('#userEmail');
+const btnLogout     = $('#btnLogout');
+
+const todoTitle     = $('#todoTitle');
+const todoDesc      = $('#todoDesc');
+const todoDeadline  = $('#todoDeadline');
+const btnAdd        = $('#btnAdd');
+const todoList      = $('#todoList');
+const taskCount     = $('#taskCount');
+
+const memoInput     = $('#memoInput');
+const btnSaveMemo   = $('#btnSaveMemo');
+const memoList      = $('#memoList');
+const memoCount     = $('#memoCount');
+
+const toastCtr      = $('#toastCtr');
+const loadingMask   = $('#loadingMask');
 
 let mode = 'login';
 let todos = [];
+let memos = [];
 
 // ================================================================
 // Helpers
@@ -492,7 +931,23 @@ function hideLoading() { loadingMask.classList.remove('show'); }
 function fmtTime(iso) {
   const d = new Date(iso);
   const p = (n) => String(n).padStart(2, '0');
-  return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`;
+  return `${d.getMonth()+1}/${d.getDate()} ${p(d.getHours())}:${p(d.getMinutes())}`;
+}
+
+function fmtDeadline(iso) {
+  if (!iso) return '';
+  const d = new Date(iso);
+  const p = (n) => String(n).padStart(2, '0');
+  return `${d.getMonth()+1}/${d.getDate()} ${p(d.getHours())}:${p(d.getMinutes())}`;
+}
+
+function isOverdue(iso) {
+  if (!iso) return false;
+  return new Date(iso) < new Date();
+}
+
+function generateId() {
+  return Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
 }
 
 // ================================================================
@@ -503,7 +958,7 @@ authTabs.forEach(tab => {
     authTabs.forEach(t => t.classList.remove('active'));
     tab.classList.add('active');
     mode = tab.dataset.mode;
-    authSubmitBtn.textContent = mode === 'login' ? '登录' : '注册';
+    authSubmitBtn.textContent = mode === 'login' ? '进入指挥中心' : '注册加入';
     authError.textContent = '';
   });
 });
@@ -524,11 +979,11 @@ authForm.addEventListener('submit', async (e) => {
   if (error) { authError.textContent = error.message; return; }
 
   if (mode === 'register' && !data.session) {
-    toast('注册成功！请查看邮箱确认（如未开启邮件确认可直接登录）');
+    toast('注册成功！请查看邮箱确认（如未开启邮件确认可直接登录）。');
     return;
   }
 
-  toast(mode === 'login' ? '登录成功' : '注册成功');
+  toast(mode === 'login' ? '访问已授权。欢迎回来，特工。' : '注册成功。欢迎加入指挥中心。');
 });
 
 btnLogout.addEventListener('click', async () => {
@@ -540,17 +995,35 @@ btnLogout.addEventListener('click', async () => {
 // ================================================================
 sb.auth.onAuthStateChange((event, session) => {
   if (session?.user) {
-    authScreen.classList.add('hidden');
+    authOverlay.classList.add('hidden');
     appScreen.classList.remove('hidden');
     userEmail.textContent = session.user.email;
     loadTodos();
+    loadMemos();
   } else {
-    authScreen.classList.remove('hidden');
+    authOverlay.classList.remove('hidden');
     appScreen.classList.add('hidden');
     authEmail.value = '';
     authPassword.value = '';
   }
 });
+
+// ================================================================
+// Description codec — JSON { b, dl }
+// ================================================================
+function packDesc(body, deadline) {
+  return JSON.stringify({ b: body || '', dl: deadline || '' });
+}
+
+function unpackDesc(raw) {
+  if (!raw) return { body: '', deadline: '' };
+  try {
+    const o = JSON.parse(raw);
+    return { body: o.b || '', deadline: o.dl || '' };
+  } catch {
+    return { body: raw, deadline: '' };
+  }
+}
 
 // ================================================================
 // Todos CRUD
@@ -565,39 +1038,42 @@ async function loadTodos() {
     .eq('user_id', user.id)
     .order('created_at', { ascending: false });
 
-  if (error) { toast('加载失败: ' + error.message, false); return; }
+  if (error) { toast('任务数据获取失败: ' + error.message, false); return; }
 
   todos = data || [];
-  render();
+  renderTodos();
 }
 
-function render() {
+function renderTodos() {
   const doneCount = todos.filter(t => t.is_done).length;
-  taskCount.textContent = `${doneCount}/${todos.length} 已完成`;
+  taskCount.textContent = `${doneCount}/${todos.length} 已执行`;
 
   if (todos.length === 0) {
-    todoList.innerHTML = '<div class="empty-state"><div class="icon">📋</div><p>还没有任务，在上方添加一个吧</p></div>';
+    todoList.innerHTML = '<div class="empty-state"><div class="icon">⚡</div><p>暂无活跃指令。<br>上方部署新的战略任务。</p></div>';
     return;
   }
 
-  todoList.innerHTML = todos.map(t => `
-    <div class="todo-item">
+  todoList.innerHTML = todos.map((t, i) => {
+    const { body, deadline } = unpackDesc(t.description);
+    const overdue = !t.is_done && isOverdue(deadline);
+    return `
+    <div class="todo-item" style="animation-delay:${i * 0.04}s">
       <div class="todo-check ${t.is_done ? 'done' : ''}" data-id="${t.id}" data-done="${t.is_done}"></div>
       <div class="todo-body">
         <div class="todo-title ${t.is_done ? 'done' : ''}">${esc(t.title)}</div>
-        ${t.description ? `<div class="todo-desc">${esc(t.description)}</div>` : ''}
+        ${body ? `<div class="todo-desc-text ${t.is_done ? 'done' : ''}">${esc(body)}</div>` : ''}
+        <div class="todo-meta">
+          ${deadline ? `<span class="todo-deadline ${overdue ? 'overdue' : ''}">⏱ ${fmtDeadline(deadline)}${overdue ? ' · 已逾期' : ''}</span>` : ''}
+          <span class="todo-time">${fmtTime(t.created_at)}</span>
+        </div>
       </div>
-      <span class="todo-time">${fmtTime(t.created_at)}</span>
-      <button class="btn-delete" data-id="${t.id}" title="删除">×</button>
-    </div>
-  `).join('');
+      <button class="btn-delete" data-id="${t.id}" title="终止">×</button>
+    </div>`;
+  }).join('');
 
-  // Bind check clicks
   todoList.querySelectorAll('.todo-check').forEach(el => {
     el.addEventListener('click', () => toggleDone(el.dataset.id, el.dataset.done === 'true'));
   });
-
-  // Bind delete clicks
   todoList.querySelectorAll('.btn-delete').forEach(el => {
     el.addEventListener('click', () => deleteTodo(el.dataset.id));
   });
@@ -609,20 +1085,22 @@ function esc(s) {
   return d.innerHTML;
 }
 
-async function addTodo(title) {
+async function addTodo(title, body, deadline) {
   const { data: { user } } = await sb.auth.getUser();
   if (!user) return;
 
   const { error } = await sb.from('todos').insert({
     user_id: user.id,
     title,
-    description: '',
+    description: packDesc(body, deadline),
     is_done: false
   });
 
-  if (error) { toast('添加失败: ' + error.message, false); return; }
+  if (error) { toast('指令部署失败: ' + error.message, false); return; }
 
-  todoInput.value = '';
+  todoTitle.value = '';
+  todoDesc.value = '';
+  todoDeadline.value = '';
   loadTodos();
 }
 
@@ -631,33 +1109,94 @@ async function toggleDone(id, current) {
     .update({ is_done: !current })
     .eq('id', id);
 
-  if (error) { toast('操作失败', false); return; }
-
+  if (error) { toast('状态更新失败', false); return; }
   loadTodos();
 }
 
 async function deleteTodo(id) {
   const { error } = await sb.from('todos').delete().eq('id', id);
 
-  if (error) { toast('删除失败', false); return; }
-
+  if (error) { toast('终止失败', false); return; }
   loadTodos();
 }
 
 // ================================================================
-// Add Todo Handlers
+// Add Todo Handler
 // ================================================================
 btnAdd.addEventListener('click', () => {
-  const title = todoInput.value.trim();
-  if (!title) { toast('请输入任务内容', false); return; }
-  addTodo(title);
+  const title = todoTitle.value.trim();
+  if (!title) { toast('指令标题不能为空。', false); return; }
+  const body = todoDesc.value.trim();
+  const deadline = todoDeadline.value;
+  addTodo(title, body, deadline);
 });
 
-todoInput.addEventListener('keydown', (e) => {
+todoTitle.addEventListener('keydown', (e) => {
   if (e.key === 'Enter') {
     e.preventDefault();
     btnAdd.click();
   }
+});
+
+// ================================================================
+// Memos (localStorage)
+// ================================================================
+function loadMemos() {
+  try {
+    memos = JSON.parse(localStorage.getItem('cmd_memos') || '[]');
+  } catch { memos = []; }
+  renderMemos();
+}
+
+function saveMemos() {
+  localStorage.setItem('cmd_memos', JSON.stringify(memos));
+}
+
+function renderMemos() {
+  memoCount.textContent = `${memos.length} 条记录`;
+
+  if (memos.length === 0) {
+    memoList.innerHTML = '<div class="empty-state"><div class="icon">📌</div><p>暂无备忘录。<br>记录你的战略思考。</p></div>';
+    return;
+  }
+
+  memoList.innerHTML = memos.map((m, i) => `
+    <div class="memo-item" style="animation-delay:${i * 0.03}s">
+      <div class="memo-content">${esc(m.content)}</div>
+      <div class="memo-footer">
+        <span class="memo-time">${fmtTime(m.created_at)}</span>
+        <button class="btn-memo-delete" data-memo-id="${m.id}" title="删除">×</button>
+      </div>
+    </div>
+  `).join('');
+
+  memoList.querySelectorAll('.btn-memo-delete').forEach(el => {
+    el.addEventListener('click', () => deleteMemo(el.dataset.memoId));
+  });
+}
+
+function addMemo(content) {
+  memos.unshift({
+    id: generateId(),
+    content,
+    created_at: new Date().toISOString()
+  });
+  saveMemos();
+  renderMemos();
+}
+
+function deleteMemo(id) {
+  memos = memos.filter(m => m.id !== id);
+  saveMemos();
+  renderMemos();
+}
+
+btnSaveMemo.addEventListener('click', () => {
+  const content = memoInput.value.trim();
+  if (!content) { toast('备忘录内容不能为空。', false); return; }
+  addMemo(content);
+  memoInput.value = '';
+  toast('备忘录已存档。');
 });
 
 // ================================================================
@@ -666,10 +1205,11 @@ todoInput.addEventListener('keydown', (e) => {
 (async () => {
   const { data: { session } } = await sb.auth.getSession();
   if (session?.user) {
-    authScreen.classList.add('hidden');
+    authOverlay.classList.add('hidden');
     appScreen.classList.remove('hidden');
     userEmail.textContent = session.user.email;
     loadTodos();
+    loadMemos();
   }
 })();
 </script>
